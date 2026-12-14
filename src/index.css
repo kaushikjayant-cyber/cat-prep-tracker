@@ -1,1 +1,86 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/fraunces/index.css';
+@import '@fontsource-variable/dm-sans/index.css';
+
+/*
+ * Design tokens. The app's existing class names (slate-*, indigo-*, emerald-*, sky-*) are re-mapped
+ * here to a warm paper-and-ink palette with a terracotta accent, so every screen shares one identity:
+ *   slate   = warm neutrals (paper -> ink)
+ *   indigo  = terracotta accent (primary actions, active states)
+ *   emerald = sage green (good / ahead)
+ *   sky     = slate blue (info)
+ */
+@theme {
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+
+  --color-white: #fffdf8;
+
+  --color-slate-50: #f7f2e8;
+  --color-slate-100: #f0e9da;
+  --color-slate-200: #e4dac5;
+  --color-slate-300: #d0c4aa;
+  --color-slate-400: #a09882;
+  --color-slate-500: #766f5f;
+  --color-slate-600: #595345;
+  --color-slate-700: #3f3a2f;
+  --color-slate-800: #2a2720;
+  --color-slate-900: #1c1a15;
+
+  --color-indigo-50: #fdf0e9;
+  --color-indigo-100: #fadccc;
+  --color-indigo-200: #f4bb9d;
+  --color-indigo-300: #ec9368;
+  --color-indigo-400: #e06c3d;
+  --color-indigo-500: #cf5428;
+  --color-indigo-600: #bd4420;
+  --color-indigo-700: #9c3719;
+  --color-indigo-800: #7c2d16;
+  --color-indigo-900: #5a2110;
+
+  --color-emerald-50: #eef5ef;
+  --color-emerald-100: #dbeadf;
+  --color-emerald-200: #bbd6c3;
+  --color-emerald-500: #4b8765;
+  --color-emerald-700: #2d6044;
+  --color-emerald-900: #1d3f2d;
+
+  --color-sky-50: #eef3f6;
+  --color-sky-200: #c6d6e1;
+  --color-sky-900: #213a50;
+
+  --color-red-50: #fbeeee;
+  --color-red-100: #f6d9d9;
+  --color-red-600: #b3283a;
+  --color-red-700: #961f30;
+  --color-red-800: #7a1a29;
+
+  --color-green-100: #dbeadf;
+  --color-green-800: #1f4a33;
+  --color-blue-100: #dde8f0;
+  --color-blue-800: #213a50;
+  --color-violet-100: #dde8f0;
+  --color-violet-800: #213a50;
+
+  --color-amber-50: #fbf1db;
+  --color-amber-300: #e6bd68;
+  --color-amber-900: #5d3a08;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: 'tnum' 1;
+  }
+  h1 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 2px;
+  }
+}

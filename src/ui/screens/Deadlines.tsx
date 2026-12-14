@@ -76,7 +76,7 @@ export default function Deadlines() {
                   </p>
                 </div>
                 <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${CHIP[d.status]}`}
+                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${CHIP[d.status]}`}
                 >
                   {d.status}
                 </span>

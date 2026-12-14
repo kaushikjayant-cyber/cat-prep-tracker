@@ -143,7 +143,7 @@ export default function Plan() {
             </span>
           )}
           {week.mockDays.length > 0 && (
-            <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-800">
+            <span className="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-900">
               {week.mockDays.length} {week.mockDays.length === 1 ? 'mock day' : 'mock days'}
             </span>
           )}
@@ -168,7 +168,7 @@ export default function Plan() {
                   </span>
                   <span>{totalMinutes(d.minutes)} min</span>
                 </div>
-                {d.label && <div className="text-sm text-violet-700">{d.label}</div>}
+                {d.label && <div className="text-sm text-sky-900">{d.label}</div>}
                 <div className="text-xs text-slate-600">
                   {PLAN_BUCKETS.filter((b) => d.minutes[b] > 0)
                     .map((b) => `${b} ${d.minutes[b]}`)

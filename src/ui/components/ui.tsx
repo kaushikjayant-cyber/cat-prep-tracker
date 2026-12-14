@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 export const inputCls =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 aria-[invalid=true]:border-red-500'
+  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 aria-[invalid=true]:border-red-500'
 
 export function Field({
   label,
@@ -43,7 +43,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`min-h-11 rounded-lg px-4 py-2 text-base font-medium transition-colors ${VARIANT[variant]} ${className}`}
+      className={`min-h-11 rounded-xl px-4 py-2 text-base font-semibold transition-all active:scale-[0.98] ${VARIANT[variant]} ${className}`}
       {...rest}
     />
   )
@@ -59,9 +59,11 @@ export function Card({
   className?: string
 }) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${className}`}>
+    <section
+      className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_0_rgba(60,40,10,0.04)] ${className}`}
+    >
       {title && (
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
           {title}
         </h2>
       )}
@@ -71,7 +73,7 @@ export function Card({
 }
 
 export function ScreenTitle({ children }: { children: ReactNode }) {
-  return <h1 className="mb-3 text-xl font-semibold">{children}</h1>
+  return <h1 className="mb-4 text-3xl font-semibold">{children}</h1>
 }
 
 export function Loading() {

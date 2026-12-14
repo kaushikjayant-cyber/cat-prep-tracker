@@ -1,33 +1,44 @@
 import { NavLink } from 'react-router'
+import { BookOpen, CalendarDays, Ellipsis, House, TrendingUp, type LucideIcon } from 'lucide-react'
 
-const ITEMS = [
-  { to: '/', label: 'Today', icon: '◉' },
-  { to: '/plan', label: 'Plan', icon: '▦' },
-  { to: '/syllabus', label: 'Syllabus', icon: '☰' },
-  { to: '/scoreboard', label: 'Score', icon: '▲' },
-  { to: '/more', label: 'More', icon: '⋯' },
+const ITEMS: { to: string; label: string; Icon: LucideIcon }[] = [
+  { to: '/', label: 'Today', Icon: House },
+  { to: '/plan', label: 'Plan', Icon: CalendarDays },
+  { to: '/syllabus', label: 'Syllabus', Icon: BookOpen },
+  { to: '/scoreboard', label: 'Score', Icon: TrendingUp },
+  { to: '/more', label: 'More', Icon: Ellipsis },
 ]
 
 export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
-      <ul className="mx-auto flex max-w-md">
-        {ITEMS.map((i) => (
-          <li key={i.to} className="flex-1">
+      <ul className="mx-auto flex max-w-md px-2">
+        {ITEMS.map(({ to, label, Icon }) => (
+          <li key={to} className="flex-1">
             <NavLink
-              to={i.to}
-              end={i.to === '/'}
+              to={to}
+              end={to === '/'}
               className={({ isActive }) =>
-                `flex min-h-14 flex-col items-center justify-center text-xs ${isActive ? 'font-semibold text-indigo-700' : 'text-slate-500'}`
+                `group flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+                  isActive ? 'text-indigo-700' : 'text-slate-500'
+                }`
               }
             >
-              <span aria-hidden className="text-lg leading-none">
-                {i.icon}
-              </span>
-              {i.label}
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+                      isActive ? 'bg-indigo-100' : 'group-active:bg-slate-100'
+                    }`}
+                  >
+                    <Icon size={20} strokeWidth={isActive ? 2.4 : 1.9} aria-hidden />
+                  </span>
+                  {label}
+                </>
+              )}
             </NavLink>
           </li>
         ))}

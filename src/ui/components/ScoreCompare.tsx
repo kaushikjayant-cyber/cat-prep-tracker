@@ -23,7 +23,7 @@ export const WEEKDAY_NAMES = [
 
 const VERDICT_TONE: Record<Verdict, string> = {
   Ahead: 'text-emerald-700',
-  Behind: 'text-red-700',
+  Behind: 'text-indigo-700',
   Level: 'text-slate-700',
   Baseline: 'text-slate-700',
 }
@@ -93,11 +93,21 @@ export function ScoreCompare({
   return (
     <Card title={`Vs last week, through ${throughDayLabel}`}>
       {verdict === 'Baseline' ? (
-        <p className="text-3xl font-bold text-slate-700">Baseline week</p>
+        <p className="font-[family-name:var(--font-display)] text-3xl font-semibold text-slate-700">
+          Baseline week
+        </p>
       ) : (
         <p className="flex items-baseline gap-3">
-          <span className={`text-3xl font-bold ${VERDICT_TONE[verdict]}`}>{verdict}</span>
-          {diff !== null && <span className="text-xl font-semibold">{signed(diff)}</span>}
+          <span
+            className={`font-[family-name:var(--font-display)] text-4xl font-semibold ${VERDICT_TONE[verdict]}`}
+          >
+            {verdict}
+          </span>
+          {diff !== null && (
+            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-base font-semibold">
+              {signed(diff)}
+            </span>
+          )}
         </p>
       )}
       <p className="mt-1 text-sm text-slate-600">

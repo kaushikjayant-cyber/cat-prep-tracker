@@ -18,7 +18,7 @@ function chunk(type, data) {
   return Buffer.concat([len, td, crc])
 }
 function png(size, { maskable }) {
-  const bg = [79, 70, 229], fg = [255, 255, 255]
+  const bg = [189, 68, 32], fg = [255, 248, 235]
   const raw = Buffer.alloc((size * 4 + 1) * size)
   const c = size / 2
   const scale = maskable ? 0.6 : 0.78 // maskable keeps content inside the safe zone

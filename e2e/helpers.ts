@@ -8,7 +8,10 @@ export async function setup(page: Page) {
 }
 
 export async function logSession(page: Page, minutes = 45) {
-  await page.getByRole('button', { name: 'Log a study session' }).click()
+  await page
+    .getByRole('button', { name: /^Log a (study )?session$/ })
+    .first()
+    .click()
   await page.getByRole('button', { name: `${minutes} minutes`, exact: true }).click()
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByText(new RegExp(`Logged ${minutes} min`))).toBeVisible()

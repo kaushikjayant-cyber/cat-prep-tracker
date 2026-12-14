@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { EllipsisVertical } from 'lucide-react'
 import { useSessions, useToday, useTopics } from '../../data/hooks'
 import { repo, RepoError } from '../../data/repo'
 import { SECTIONS, STAGES } from '../../domain/types'
@@ -8,13 +9,22 @@ import { Sheet } from '../components/Sheet'
 import { useToast } from '../components/Toast'
 import { Button, Card, Field, inputCls, Loading, ScreenTitle } from '../components/ui'
 
+// Progress reads as a ramp from sand (not started) to deep green (mastered).
 const STAGE_COLORS = [
   'bg-slate-300',
-  'bg-sky-300',
-  'bg-teal-400',
-  'bg-emerald-500',
-  'bg-indigo-500',
-  'bg-violet-700',
+  'bg-[#cbd5a3]',
+  'bg-[#9dbf86]',
+  'bg-[#6aa078]',
+  'bg-[#3f7d5c]',
+  'bg-[#234f3a]',
+]
+const STAGE_PILL = [
+  'bg-slate-100 text-slate-600 border-slate-200',
+  'bg-[#eef1dc] text-[#56602f] border-[#d9e0b8]',
+  'bg-[#e3eed9] text-[#3f6a2e] border-[#c6dbb4]',
+  'bg-[#dcece1] text-[#2e6045] border-[#b9d6c4]',
+  'bg-[#d2e8da] text-[#235238] border-[#a8cfb7]',
+  'bg-[#234f3a] text-white border-[#234f3a]',
 ]
 
 /** Average stage ÷ 5 over the given topics, as a whole percent. */
@@ -34,7 +44,7 @@ function StageSelect({ topic, onChange }: { topic: Topic; onChange: (stage: Stag
       aria-label={`Stage for ${topic.name}`}
       value={topic.stage}
       onChange={(e) => onChange(Number(e.target.value) as Stage)}
-      className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-sm"
+      className={`min-h-10 cursor-pointer rounded-full border px-3 text-sm font-semibold ${STAGE_PILL[topic.stage]}`}
     >
       {STAGES.map((label, i) => (
         <option key={label} value={i}>
@@ -310,11 +320,11 @@ function TopicRow({
   onUnhide?: (t: Topic) => void
 }) {
   return (
-    <li className="flex flex-wrap items-center gap-2 border-t border-slate-100 py-2 first:border-t-0">
-      <span className="min-w-0 flex-1 basis-40 text-sm font-medium">{topic.name}</span>
-      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
-        {topic.estimateHours}h
-      </span>
+    <li className="flex items-center gap-2 border-t border-slate-100 py-2.5 first:border-t-0">
+      <div className="min-w-0 flex-1">
+        <div className="text-[15px] font-medium leading-snug">{topic.name}</div>
+        <div className="text-xs text-slate-500">{topic.estimateHours}h to practise</div>
+      </div>
       <StageSelect topic={topic} onChange={(s) => onStage(topic, s)} />
       {onUnhide && (
         <Button variant="ghost" onClick={() => onUnhide(topic)}>
@@ -325,9 +335,9 @@ function TopicRow({
         type="button"
         aria-label={`Edit ${topic.name}`}
         onClick={() => onEdit(topic)}
-        className="min-h-11 min-w-11 rounded-lg text-slate-500 hover:bg-slate-100"
+        className="flex min-h-10 min-w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
       >
-        ⋯
+        <EllipsisVertical size={18} aria-hidden />
       </button>
     </li>
   )
@@ -396,7 +406,7 @@ export default function Syllabus() {
               role="tab"
               aria-selected={section === s}
               onClick={() => setSection(s)}
-              className={`min-h-11 flex-1 rounded-lg text-sm font-medium ${section === s ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`}
+              className={`min-h-11 flex-1 rounded-xl text-sm font-semibold ${section === s ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`}
             >
               {s}
             </button>
@@ -408,12 +418,12 @@ export default function Syllabus() {
         <DistributionBar topics={inSection} />
       </Card>
 
-      <Button className="w-full" onClick={() => setAdding(true)}>
+      <Button variant="secondary" className="w-full" onClick={() => setAdding(true)}>
         Add topic
       </Button>
 
       {groups.map(([name, list]) => (
-        <details key={name} open className="rounded-xl border border-slate-200 bg-white px-3">
+        <details key={name} open className="rounded-2xl border border-slate-200 bg-white px-4">
           <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm font-semibold">
             <span>{name}</span>
             <span className="text-xs font-normal text-slate-500">

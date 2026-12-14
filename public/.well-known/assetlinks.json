@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.catpreptracker_byjk.twa",
+        "sha256_cert_fingerprints": ["A7:88:E5:BA:25:E0:75:86:BB:26:05:F5:20:C2:40:A0:42:A0:7C:8A:1A:5F:ED:B6:7A:BB:54:19:29:39:CC:B5"]
+      }
+    }]

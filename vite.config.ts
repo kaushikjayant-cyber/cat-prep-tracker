@@ -28,6 +28,7 @@ export default defineConfig({
       workbox: { navigateFallback: '/index.html' },
     }),
   ],
+  build: { chunkSizeWarningLimit: 600 },
   test: {
     environment: 'jsdom',
     globals: true,

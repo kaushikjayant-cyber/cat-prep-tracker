@@ -145,7 +145,7 @@ export function SetupFields({
     </Field>
   )
   const timeField = (k: keyof SetupFormValues, label: string) => (
-    <Field label={label} error={form.visibleError(k)} hint="24-hour time, HH:MM">
+    <Field label={label} error={form.visibleError(k)} hint="When you plan to start studying">
       <input
         type="time"
         className={inputCls}

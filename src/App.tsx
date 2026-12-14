@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { useSettings } from './data/hooks'
 import { requestPersistentStorage } from './data/db'
@@ -12,11 +12,13 @@ import Setup from './ui/screens/Setup'
 import Today from './ui/screens/Today'
 import Plan from './ui/screens/Plan'
 import Syllabus from './ui/screens/Syllabus'
-import Scoreboard from './ui/screens/Scoreboard'
-import Mocks from './ui/screens/Mocks'
 import Deadlines from './ui/screens/Deadlines'
 import Settings from './ui/screens/Settings'
 import More from './ui/screens/More'
+
+// Chart-heavy screens load on demand to keep the first download small.
+const Scoreboard = lazy(() => import('./ui/screens/Scoreboard'))
+const Mocks = lazy(() => import('./ui/screens/Mocks'))
 
 function Routed() {
   const settings = useSettings()
@@ -52,8 +54,22 @@ function Routed() {
           <Route index element={<Today />} />
           <Route path="plan" element={<Plan />} />
           <Route path="syllabus" element={<Syllabus />} />
-          <Route path="scoreboard" element={<Scoreboard />} />
-          <Route path="mocks" element={<Mocks />} />
+          <Route
+            path="scoreboard"
+            element={
+              <Suspense fallback={<Loading />}>
+                <Scoreboard />
+              </Suspense>
+            }
+          />
+          <Route
+            path="mocks"
+            element={
+              <Suspense fallback={<Loading />}>
+                <Mocks />
+              </Suspense>
+            }
+          />
           <Route path="deadlines" element={<Deadlines />} />
           <Route path="settings" element={<Settings />} />
           <Route path="more" element={<More />} />

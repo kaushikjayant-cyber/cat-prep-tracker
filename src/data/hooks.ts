@@ -23,7 +23,8 @@ export function useToday(): LocalDate {
   return today
 }
 
-export const useSettings = () => useLiveQuery(() => repo.getSettings(), [], null)
+/** `undefined` while loading, `null` when the app has not been set up, else the settings. */
+export const useSettings = () => useLiveQuery(async () => (await repo.getSettings()) ?? null, [])
 export const useTopics = () => useLiveQuery(() => repo.listTopics(), [])
 export const useSessions = () => useLiveQuery(() => repo.listSessions(), [])
 export const useMocks = () => useLiveQuery(() => repo.listMocks(), [])

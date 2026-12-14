@@ -80,7 +80,7 @@ export function pickBanners(state: BannerState): Banner[] {
       tone: 'info',
       text:
         state.daysSinceBackup === null
-          ? 'No backup yet: export one today (0 of 1 backups saved)'
+          ? 'No backup yet. Export one from Settings, it takes 5 seconds'
           : `Last backup was ${plural(state.daysSinceBackup, 'day')} ago. Export a fresh one`,
     })
   }

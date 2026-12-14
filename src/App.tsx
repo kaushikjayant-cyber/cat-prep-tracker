@@ -15,6 +15,8 @@ import Syllabus from './ui/screens/Syllabus'
 import Deadlines from './ui/screens/Deadlines'
 import Settings from './ui/screens/Settings'
 import More from './ui/screens/More'
+import Account from './ui/screens/Account'
+import { SyncProvider } from './sync/SyncProvider'
 
 // Chart-heavy screens load on demand to keep the first download small.
 const Scoreboard = lazy(() => import('./ui/screens/Scoreboard'))
@@ -72,6 +74,7 @@ function Routed() {
           />
           <Route path="deadlines" element={<Deadlines />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="account" element={<Account />} />
           <Route path="more" element={<More />} />
         </Route>
         <Route path="/setup" element={<Navigate to="/" replace />} />
@@ -85,7 +88,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <ToastProvider>
-        <Routed />
+        <SyncProvider>
+          <Routed />
+        </SyncProvider>
       </ToastProvider>
     </BrowserRouter>
   )

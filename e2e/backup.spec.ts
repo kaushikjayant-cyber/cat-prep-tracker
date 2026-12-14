@@ -32,7 +32,9 @@ test('A34: export, wipe storage, restore, data matches', async ({ page }, testIn
 
   await page.goto('/settings')
   await page.locator('input[type="file"]').setInputFiles(file)
-  await expect(page.getByText(/This will replace all data on this device with/)).toContainText('1 sessions')
+  await expect(page.getByText(/This will replace all data on this device with/)).toContainText(
+    '1 sessions',
+  )
   await page.getByRole('button', { name: 'Confirm' }).click()
   await expect(page.getByText('Backup restored')).toBeVisible()
 

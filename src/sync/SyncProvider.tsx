@@ -148,7 +148,8 @@ function ConfiguredProvider({
         setFirstSync(analysis)
         return
       }
-      const choice: FirstSyncChoice = analysis.scenario === 'use-remote' ? 'use-remote' : 'upload-local'
+      const choice: FirstSyncChoice =
+        analysis.scenario === 'use-remote' ? 'use-remote' : 'upload-local'
       const r = await engine.applyFirstSyncChoice(choice)
       if (!r.ok) setError(r.error)
       setEnabled(true)
@@ -257,7 +258,20 @@ function ConfiguredProvider({
         setFirstSync(null)
       },
     }),
-    [client, session, ready, enabled, status, firstSync, busy, error, stopAuto, startAuto, beginFirstSync, getEngine],
+    [
+      client,
+      session,
+      ready,
+      enabled,
+      status,
+      firstSync,
+      busy,
+      error,
+      stopAuto,
+      startAuto,
+      beginFirstSync,
+      getEngine,
+    ],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

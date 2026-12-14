@@ -26,7 +26,13 @@ function shortText(s: Status): string {
 /** Small pill: cloud icon plus one or two words. The full sentence is in the title/aria-label. */
 export function SyncStatusPill({ status, className = '' }: { status: Status; className?: string }) {
   const bad = status.state === 'error'
-  const Icon = bad ? CloudAlert : status.state === 'offline' ? CloudOff : status.state === 'syncing' ? RefreshCw : Cloud
+  const Icon = bad
+    ? CloudAlert
+    : status.state === 'offline'
+      ? CloudOff
+      : status.state === 'syncing'
+        ? RefreshCw
+        : Cloud
   return (
     <span
       title={describeSync(status)}

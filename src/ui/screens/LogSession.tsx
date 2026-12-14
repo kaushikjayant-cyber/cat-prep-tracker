@@ -250,7 +250,7 @@ function Form({
         />
       </Field>
 
-      <div className="flex gap-2">
+      <div className="sticky -bottom-8 z-10 -mx-5 flex gap-2 border-t border-slate-200 bg-white px-5 pb-8 pt-3">
         {editing && (
           <Button variant="danger" onClick={() => void remove()}>
             Delete

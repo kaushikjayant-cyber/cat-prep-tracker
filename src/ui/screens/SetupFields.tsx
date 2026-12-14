@@ -188,14 +188,35 @@ export function SetupFields({
           />
         </Field>
       )}
-      {numberField('weekdayMinutes', 'Weekday minutes')}
-      {numberField('saturdayMinutes', 'Saturday minutes')}
-      {numberField('sundayMinutes', 'Sunday minutes')}
-      <WeeklySummary form={form} />
-      {timeField('weekdaySlot', 'Weekday study time')}
-      {timeField('weekendSlot', 'Weekend study time')}
-      {numberField('streakWeekday', 'Streak threshold, weekday (min)')}
-      {numberField('streakWeekend', 'Streak threshold, weekend (min)')}
+      <fieldset className="space-y-2 rounded-2xl border border-slate-200 p-3">
+        <legend className="px-1 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
+          Study minutes per day
+        </legend>
+        <div className="grid grid-cols-3 gap-2 [&_label>span:first-child]:text-xs">
+          {numberField('weekdayMinutes', 'Weekday minutes')}
+          {numberField('saturdayMinutes', 'Saturday minutes')}
+          {numberField('sundayMinutes', 'Sunday minutes')}
+        </div>
+        <WeeklySummary form={form} />
+      </fieldset>
+      <fieldset className="rounded-2xl border border-slate-200 p-3">
+        <legend className="px-1 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
+          When you start
+        </legend>
+        <div className="grid grid-cols-2 gap-2">
+          {timeField('weekdaySlot', 'Weekday study time')}
+          {timeField('weekendSlot', 'Weekend study time')}
+        </div>
+      </fieldset>
+      <fieldset className="rounded-2xl border border-slate-200 p-3">
+        <legend className="px-1 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
+          Keep the streak alive
+        </legend>
+        <div className="grid grid-cols-2 gap-2">
+          {numberField('streakWeekday', 'Streak threshold, weekday (min)')}
+          {numberField('streakWeekend', 'Streak threshold, weekend (min)')}
+        </div>
+      </fieldset>
     </div>
   )
 }

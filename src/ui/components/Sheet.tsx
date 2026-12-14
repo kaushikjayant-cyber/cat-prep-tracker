@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 
 /** Bottom sheet on phones, centred dialog on larger screens. Closes on Escape or backdrop tap. */
@@ -38,10 +39,10 @@ export function Sheet({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-2 text-slate-500"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
             aria-label="Close dialog"
           >
-            ✕
+            <X size={20} aria-hidden />
           </button>
         </div>
         {children}

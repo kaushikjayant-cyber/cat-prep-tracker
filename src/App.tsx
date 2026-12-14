@@ -17,10 +17,12 @@ import Settings from './ui/screens/Settings'
 import More from './ui/screens/More'
 import Account from './ui/screens/Account'
 import { SyncProvider } from './sync/SyncProvider'
+import { LeaderboardPublisher } from './leaderboard/LeaderboardPublisher'
 
 // Chart-heavy screens load on demand to keep the first download small.
 const Scoreboard = lazy(() => import('./ui/screens/Scoreboard'))
 const Mocks = lazy(() => import('./ui/screens/Mocks'))
+const Leaderboard = lazy(() => import('./ui/screens/Leaderboard'))
 
 function Routed() {
   const settings = useSettings()
@@ -51,6 +53,7 @@ function Routed() {
   }
   return (
     <LogSheetProvider>
+      <LeaderboardPublisher />
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Today />} />
@@ -69,6 +72,14 @@ function Routed() {
             element={
               <Suspense fallback={<Loading />}>
                 <Mocks />
+              </Suspense>
+            }
+          />
+          <Route
+            path="leaderboard"
+            element={
+              <Suspense fallback={<Loading />}>
+                <Leaderboard />
               </Suspense>
             }
           />

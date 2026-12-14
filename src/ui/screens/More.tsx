@@ -5,6 +5,7 @@ import {
   Flag,
   Settings as Cog,
   Cloud,
+  Trophy,
   type LucideIcon,
 } from 'lucide-react'
 import { Card, ScreenTitle } from '../components/ui'
@@ -17,6 +18,12 @@ const LINKS: { to: string; label: string; hint: string; Icon: LucideIcon }[] = [
     label: 'Mock tests',
     hint: 'Scores, percentiles and trends',
     Icon: ClipboardCheck,
+  },
+  {
+    to: '/leaderboard',
+    label: 'Leaderboard',
+    hint: 'Optional: compare scores with others',
+    Icon: Trophy,
   },
   { to: '/deadlines', label: 'Deadlines', hint: 'Phase goals and your own dates', Icon: Flag },
   {

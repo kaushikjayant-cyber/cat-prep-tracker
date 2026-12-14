@@ -15,20 +15,27 @@ Run only the non-`.down` files, in this order:
 1. `migrations/0001_init.sql` (tables, RLS, `a_ignore_stale_write` + `b_set_server_updated_at` triggers)
 2. `migrations/0002_push.sql` (push tables)
 3. `migrations/0003_cron.sql` (pg_cron + pg_net job; needs step 3 settings to actually work)
+4. `migrations/0004_leaderboard.sql` (opt-in public leaderboard: `leaderboard` table + `leaderboard_public` view; independent of 0002/0003)
 
 Easiest: `DATABASE_URL='postgresql://postgres:<password>@db.<ref>.supabase.co:5432/postgres' supabase/apply-migrations.sh`
-(psql required; applies 0001, 0002, 0003 in order, each in a transaction; the connection string comes from the environment, nothing is stored).
+(psql required; applies 0001 to 0004 in order, each in a transaction; the connection string comes from the environment, nothing is stored).
 Or paste each file into the dashboard SQL editor.
 
 File-naming gotcha: the Supabase CLI (`supabase db push`, `supabase start`) only applies files named `<timestamp>_name.sql`,
 so it silently ignores `0001_init.sql` etc. CLI users should copy them to timestamped names, in order, into a folder the CLI reads
 (never copy the `.down.sql` files there), e.g.
-`cp migrations/0001_init.sql migrations/20260101000001_init.sql` (then `...000002_push.sql`, `...000003_cron.sql`), and keep the copies in sync.
+`cp migrations/0001_init.sql migrations/20260101000001_init.sql` (then `...000002_push.sql`, `...000003_cron.sql`, `...000004_leaderboard.sql`), and keep the copies in sync.
 
-All files are idempotent. To roll back, run the matching `.down.sql` in reverse order (3, 2, 1). `0001.down` deletes all synced data.
+All files are idempotent. To roll back, run the matching `.down.sql` in reverse order (4, 3, 2, 1). `0001.down` deletes all synced data; `0004.down` deletes the leaderboard rows only.
 
 Write semantics: an UPDATE whose `updated_at` is older than the stored row is silently skipped by the `a_ignore_stale_write` trigger
 (last-write-wins by client `updated_at`, no error, `server_updated_at` not bumped). Triggers fire alphabetically, so it runs before `b_set_server_updated_at`.
+
+### Leaderboard only (0004)
+
+If the app is already set up, you only need `supabase/setup-leaderboard.sql`: paste it into the SQL editor and run it (safe to run twice).
+Everyone signed in can read the board through the `leaderboard_public` view (display name and scores, never owner ids or emails).
+To remove an abusive entry, run in the SQL editor: `delete from public.leaderboard where display_name = '<the name>';`
 
 ## 3. Set the two database settings (once, in the SQL editor)
 
@@ -71,4 +78,4 @@ Also note the function's request check: it only accepts `Authorization: Bearer <
 
 `supabase/tests/rls.test.ts` needs a local stack (`supabase start`) with the migrations applied (see the header comment). Run with
 `npx vitest run --config supabase/vitest.config.ts`. It is skipped when the env vars are absent. It covers the data tables, the
-stale-write guard, and the 0002 tables (push_subscriptions, notification_prefs, notification_log).
+stale-write guard, the 0002 tables (push_subscriptions, notification_prefs, notification_log) and the 0004 leaderboard (row ownership, the owner-less public view, `is_me`, constraints and the case-insensitive unique name).

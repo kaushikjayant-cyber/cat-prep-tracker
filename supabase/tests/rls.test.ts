@@ -2,7 +2,7 @@
  * RLS integration tests (plan T27, spec A39 and A40). Skipped unless all three env vars are set.
  *
  * Run against the local stack:
- *   supabase start            # then apply migrations 0001..0003 (non-.down) to the local db, e.g.
+ *   supabase start            # then apply migrations 0001..0004 (non-.down) to the local db, e.g.
  *                             #   psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f supabase/migrations/0001_init.sql
  *                             # or simply: DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres supabase/apply-migrations.sh
  *                             # (the CLI auto-applies only <timestamp>_name.sql files, so these 000N names are applied by hand)
@@ -327,6 +327,149 @@ describe.skipIf(!enabled)('RLS (A39, A40)', () => {
         const { data, error } = await anon.from(t).select('*')
         expect(error !== null || (data ?? []).length === 0, t).toBe(true)
       }
+    })
+  })
+
+  describe('0004: leaderboard', () => {
+    const nameA = `Alpha ${run}`.slice(0, 20)
+    const nameB = `Bravo ${run}`.slice(0, 20)
+    const entry = (name: string, over: Record<string, unknown> = {}) => ({
+      display_name: name,
+      week_start: '2030-01-07',
+      week_score: 71.5,
+      overall_score: 66.2,
+      weeks_counted: 4,
+      mocks_taken: 2,
+      best_mock_score: 120,
+      latest_mock_score: 110,
+      best_mock_percentile: 91.25,
+      ...over,
+    })
+
+    beforeAll(async () => {
+      const ra = await a.from('leaderboard').insert(entry(nameA))
+      expect(ra.error, 'A insert leaderboard').toBeNull()
+      const rb = await b.from('leaderboard').insert(entry(nameB))
+      expect(rb.error, 'B insert leaderboard').toBeNull()
+    })
+
+    it('base table: B cannot read A', async () => {
+      const { data, error } = await b.from('leaderboard').select('*').eq('owner_id', aId)
+      expect(error).toBeNull()
+      expect(data).toEqual([])
+      const { data: all } = await b.from('leaderboard').select('owner_id')
+      expect((all ?? []).every((r) => r.owner_id === bId)).toBe(true)
+    })
+
+    it('base table: B cannot update or delete A, and cannot insert as A', async () => {
+      const upd = await b.from('leaderboard').update({ week_score: 1 }).eq('owner_id', aId).select()
+      expect(upd.error).toBeNull()
+      expect(upd.data).toEqual([])
+      const del = await b.from('leaderboard').delete().eq('owner_id', aId).select()
+      expect(del.data ?? []).toEqual([])
+      const ins = await b.from('leaderboard').insert({ ...entry(`Forged ${run}`), owner_id: aId })
+      expect(ins.error).not.toBeNull()
+      const { data } = await a.from('leaderboard').select('*')
+      expect(data).toHaveLength(1)
+      expect(Number(data?.[0]?.week_score)).toBe(71.5)
+    })
+
+    it('view: both users can read it and it has no owner_id', async () => {
+      for (const c of [a, b]) {
+        const { data, error } = await c
+          .from('leaderboard_public')
+          .select('*')
+          .in('display_name', [nameA, nameB])
+        expect(error).toBeNull()
+        expect(data).toHaveLength(2)
+        for (const r of data ?? []) expect(Object.keys(r)).not.toContain('owner_id')
+      }
+      const asking = await a.from('leaderboard_public').select('owner_id')
+      expect(asking.error).not.toBeNull()
+    })
+
+    it('view: is_me is true only on your own row', async () => {
+      const { data } = await a
+        .from('leaderboard_public')
+        .select('display_name, is_me')
+        .in('display_name', [nameA, nameB])
+      const byName = Object.fromEntries((data ?? []).map((r) => [r.display_name, r.is_me]))
+      expect(byName[nameA]).toBe(true)
+      expect(byName[nameB]).toBe(false)
+      const { data: asB } = await b
+        .from('leaderboard_public')
+        .select('display_name, is_me')
+        .in('display_name', [nameA, nameB])
+      const byNameB = Object.fromEntries((asB ?? []).map((r) => [r.display_name, r.is_me]))
+      expect(byNameB[nameA]).toBe(false)
+      expect(byNameB[nameB]).toBe(true)
+    })
+
+    it('anon cannot read the view or the table', async () => {
+      for (const t of ['leaderboard_public', 'leaderboard']) {
+        const { data, error } = await anon.from(t).select('*')
+        expect(error !== null || (data ?? []).length === 0, t).toBe(true)
+      }
+    })
+
+    it.each(['ab', 'x'.repeat(21), '_bad name', 'bad name_', 'bad<name>', 'tab\there'])(
+      'rejects the display name %j',
+      async (name) => {
+        const { error } = await a
+          .from('leaderboard')
+          .update({ display_name: name })
+          .eq('owner_id', aId)
+        expect(error).not.toBeNull()
+      },
+    )
+
+    it.each([
+      ['week_score', 100.1],
+      ['week_score', -0.1],
+      ['overall_score', 101],
+      ['overall_score', -1],
+      ['best_mock_score', 301],
+      ['latest_mock_score', -101],
+      ['best_mock_percentile', 100.5],
+      ['best_mock_percentile', -1],
+      ['mocks_taken', 1001],
+      ['mocks_taken', -1],
+      ['weeks_counted', 201],
+      ['weeks_counted', -1],
+    ])('rejects %s = %s', async (col, value) => {
+      const { error } = await a
+        .from('leaderboard')
+        .update({ [col]: value })
+        .eq('owner_id', aId)
+      expect(error).not.toBeNull()
+    })
+
+    it('rejects a duplicate display name, ignoring case', async () => {
+      const { error } = await b
+        .from('leaderboard')
+        .update({ display_name: nameA.toUpperCase() })
+        .eq('owner_id', bId)
+      expect(error?.code).toBe('23505')
+    })
+
+    it('updated_at is set by the database on update', async () => {
+      const { data: before } = await a.from('leaderboard').select('updated_at').single()
+      await new Promise((r) => setTimeout(r, 20))
+      const { data } = await a
+        .from('leaderboard')
+        .update({ week_score: 72, updated_at: '2000-01-01T00:00:00Z' })
+        .eq('owner_id', aId)
+        .select('updated_at')
+        .single()
+      expect(new Date(data?.updated_at as string).getTime()).toBeGreaterThan(
+        new Date(before?.updated_at as string).getTime(),
+      )
+    })
+
+    it('the owner can delete their own row', async () => {
+      const { data, error } = await b.from('leaderboard').delete().eq('owner_id', bId).select()
+      expect(error).toBeNull()
+      expect(data).toHaveLength(1)
     })
   })
 })

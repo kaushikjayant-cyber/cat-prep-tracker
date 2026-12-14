@@ -10,6 +10,7 @@ const ROUTES = [
   '/mocks',
   '/deadlines',
   '/settings',
+  '/leaderboard',
 ]
 
 test('A38: no horizontal scroll, nav and FAB visible on every route', async ({ page }) => {

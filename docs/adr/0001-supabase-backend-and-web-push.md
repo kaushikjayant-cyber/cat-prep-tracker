@@ -37,6 +37,7 @@ Constraints: one user, no budget, no server to maintain, data must stay private 
   - The anon key is public by design; safety rests entirely on RLS, so the IDOR-negative test (A39) is a release blocker.
   - The `notify` function holds the service-role key and the VAPID private key as secrets; neither is ever committed.
 - **Reversibility:** two-way. Turning "Sync with account" off returns to local-only. Migrations ship with `down` scripts. The JSON export remains the exit door.
+- **Stale-write guard:** a before-update trigger (`a_ignore_stale_write`) silently skips an UPDATE whose client `updated_at` is older than the stored row, so last-write-wins also holds server-side.
 - **Review amendment applied:** pull cursor uses a server-set `server_updated_at` (trigger), not the client clock.
 
 ## Open items before accepting

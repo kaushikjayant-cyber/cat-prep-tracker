@@ -1,4 +1,5 @@
-import { db as defaultDb, type CatDB, type TableName } from './db'
+import { db as defaultDb, TABLE_NAMES, type CatDB, type TableName } from './db'
+import type { Table } from 'dexie'
 import { baseRecord, newId, nowIso } from '../domain/ids'
 import { MAX_DAY_MINUTES } from '../domain/validation'
 import type {
@@ -28,6 +29,11 @@ type Stamped = { updatedAt: string; deleted: boolean }
 const live = <T extends Stamped>(rows: T[]): T[] => rows.filter((r) => !r.deleted)
 
 export function createRepo(db: CatDB = defaultDb) {
+  /** Read-write transaction that also covers the outbox, so queued changes commit with the write. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const tx = <T>(tables: Table<any, any>[], fn: () => Promise<T>) =>
+    db.transaction('rw', [...tables, db.outbox], fn)
+
   // ---------- settings ----------
   async function getSettings(): Promise<Settings | undefined> {
     const s = await db.settings.get(SETTINGS_ID)
@@ -39,7 +45,7 @@ export function createRepo(db: CatDB = defaultDb) {
     const rec: Settings = existing
       ? { ...existing, ...s, updatedAt: nowIso(), deleted: false }
       : { ...baseRecord(SETTINGS_ID), ...s }
-    await db.settings.put(rec)
+    await tx([db.settings], () => db.settings.put(rec))
     return rec
   }
 
@@ -48,7 +54,7 @@ export function createRepo(db: CatDB = defaultDb) {
     live(await db.topics.toArray()).sort((a, b) => a.order - b.order)
 
   async function addTopics(topics: Topic[]) {
-    await db.topics.bulkPut(topics)
+    await tx([db.topics], () => db.topics.bulkPut(topics))
   }
 
   async function addCustomTopic(input: {
@@ -68,7 +74,7 @@ export function createRepo(db: CatDB = defaultDb) {
       packed: true,
       order: maxOrder + 10,
     }
-    await db.topics.add(topic)
+    await tx([db.topics], () => db.topics.add(topic))
     return topic
   }
 
@@ -78,12 +84,12 @@ export function createRepo(db: CatDB = defaultDb) {
   ) {
     const t = await db.topics.get(id)
     if (!t || t.deleted) throw new RepoError('Topic not found')
-    await db.topics.put({ ...t, ...patch, updatedAt: nowIso() })
+    await tx([db.topics], () => db.topics.put({ ...t, ...patch, updatedAt: nowIso() }))
   }
 
   /** Records a StageEvent for every change (forward or backward). */
   async function setStage(topicId: Id, to: Stage, today: LocalDate): Promise<void> {
-    await db.transaction('rw', db.topics, db.stageEvents, async () => {
+    await tx([db.topics, db.stageEvents], async () => {
       const t = await db.topics.get(topicId)
       if (!t || t.deleted) throw new RepoError('Topic not found')
       if (t.stage === to) return
@@ -103,7 +109,7 @@ export function createRepo(db: CatDB = defaultDb) {
 
   /** Only custom topics with no sessions may be deleted; everything else must be hidden (A17). */
   async function deleteTopic(id: Id): Promise<void> {
-    await db.transaction('rw', db.topics, db.sessions, async () => {
+    await tx([db.topics, db.sessions], async () => {
       const t = await db.topics.get(id)
       if (!t || t.deleted) throw new RepoError('Topic not found')
       if (!t.custom) throw new RepoError('Built-in topics can only be hidden')
@@ -123,7 +129,7 @@ export function createRepo(db: CatDB = defaultDb) {
   }
 
   async function logSession(input: Omit<Session, keyof ReturnType<typeof baseRecord>>) {
-    return db.transaction('rw', db.sessions, async () => {
+    return tx([db.sessions], async () => {
       if ((await minutesOnDay(input.date)) + input.minutes > MAX_DAY_MINUTES) {
         throw new RepoError("That's over 16 hours for one day")
       }
@@ -137,7 +143,7 @@ export function createRepo(db: CatDB = defaultDb) {
     id: Id,
     patch: Partial<Omit<Session, keyof ReturnType<typeof baseRecord>>>,
   ) {
-    await db.transaction('rw', db.sessions, async () => {
+    await tx([db.sessions], async () => {
       const s = await db.sessions.get(id)
       if (!s || s.deleted) throw new RepoError('Session not found')
       const next = { ...s, ...patch, updatedAt: nowIso() }
@@ -154,7 +160,7 @@ export function createRepo(db: CatDB = defaultDb) {
     const t = db[table] as any
     const row = await t.get(id)
     if (!row) throw new RepoError('Record not found')
-    await t.put({ ...row, deleted: true, updatedAt: nowIso() })
+    await tx([t], () => t.put({ ...row, deleted: true, updatedAt: nowIso() }))
   }
 
   async function restore(table: Exclude<TableName, 'planWeeks' | 'settings'>, id: Id) {
@@ -162,25 +168,26 @@ export function createRepo(db: CatDB = defaultDb) {
     const t = db[table] as any
     const row = await t.get(id)
     if (!row) throw new RepoError('Record not found')
-    await t.put({ ...row, deleted: false, updatedAt: nowIso() })
+    await tx([t], () => t.put({ ...row, deleted: false, updatedAt: nowIso() }))
   }
 
   // ---------- mocks & deadlines ----------
   const listMocks = async (): Promise<Mock[]> =>
     live(await db.mocks.toArray()).sort((a, b) => a.date.localeCompare(b.date))
-  const saveMock = async (m: Mock) => void (await db.mocks.put({ ...m, updatedAt: nowIso() }))
+  const saveMock = async (m: Mock) =>
+    void (await tx([db.mocks], () => db.mocks.put({ ...m, updatedAt: nowIso() })))
 
   const listDeadlines = async (): Promise<Deadline[]> =>
     live(await db.deadlines.toArray()).sort((a, b) => a.date.localeCompare(b.date))
   const saveDeadline = async (d: Deadline) =>
-    void (await db.deadlines.put({ ...d, updatedAt: nowIso() }))
+    void (await tx([db.deadlines], () => db.deadlines.put({ ...d, updatedAt: nowIso() })))
 
   const listStageEvents = async (): Promise<StageEvent[]> => live(await db.stageEvents.toArray())
 
   // ---------- plan weeks & meta ----------
   const listPlanWeeks = (): Promise<PlanWeek[]> => db.planWeeks.orderBy('weekStart').toArray()
   async function replacePlanWeeks(fromWeek: LocalDate, weeks: PlanWeek[]) {
-    await db.transaction('rw', db.planWeeks, async () => {
+    await tx([db.planWeeks], async () => {
       await db.planWeeks.where('weekStart').aboveOrEqual(fromWeek).delete()
       await db.planWeeks.bulkPut(weeks)
     })
@@ -207,8 +214,24 @@ export function createRepo(db: CatDB = defaultDb) {
   async function replaceAll(data: Awaited<ReturnType<typeof readAll>>) {
     await db.transaction(
       'rw',
-      [db.settings, db.topics, db.stageEvents, db.sessions, db.mocks, db.deadlines, db.planWeeks],
+      [
+        db.settings,
+        db.topics,
+        db.stageEvents,
+        db.sessions,
+        db.mocks,
+        db.deadlines,
+        db.planWeeks,
+        db.outbox,
+      ],
       async () => {
+        // Queue what exists now (so rows the restore drops are noticed) before the clear.
+        if (db.isSyncEnabled()) {
+          for (const name of TABLE_NAMES) {
+            const keys = await db.table(name).toCollection().primaryKeys()
+            await db.outbox.bulkAdd(keys.map((k) => ({ table: name, id: String(k) })))
+          }
+        }
         await Promise.all(
           [
             db.settings,

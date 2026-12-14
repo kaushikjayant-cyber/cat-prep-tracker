@@ -122,12 +122,18 @@ describe('weeklyMinutes / lowMinutesWarning', () => {
   })
 
   it('warns at weekday 15, Saturday 0, Sunday 0 (75 min)', () => {
-    expect(lowMinutesWarning({ weekdayMinutes: 15, saturdayMinutes: 0, sundayMinutes: 0 })).toBe(true)
+    expect(lowMinutesWarning({ weekdayMinutes: 15, saturdayMinutes: 0, sundayMinutes: 0 })).toBe(
+      true,
+    )
   })
 
   it('threshold is < 300', () => {
-    expect(lowMinutesWarning({ weekdayMinutes: 60, saturdayMinutes: 0, sundayMinutes: 0 })).toBe(false)
-    expect(lowMinutesWarning({ weekdayMinutes: 59, saturdayMinutes: 4, sundayMinutes: 0 })).toBe(true)
+    expect(lowMinutesWarning({ weekdayMinutes: 60, saturdayMinutes: 0, sundayMinutes: 0 })).toBe(
+      false,
+    )
+    expect(lowMinutesWarning({ weekdayMinutes: 59, saturdayMinutes: 4, sundayMinutes: 0 })).toBe(
+      true,
+    )
   })
 })
 
@@ -137,7 +143,9 @@ describe('topicInputSchema', () => {
   const base = { section: 'QA', group: 'Arithmetic', name: 'Mixtures' }
 
   it('trims and defaults estimate to 4', () => {
-    expect(topicInputSchema.parse({ ...base, group: '  Arithmetic ', name: ' Mixtures  ' })).toEqual({
+    expect(
+      topicInputSchema.parse({ ...base, group: '  Arithmetic ', name: ' Mixtures  ' }),
+    ).toEqual({
       section: 'QA',
       group: 'Arithmetic',
       name: 'Mixtures',
@@ -276,7 +284,9 @@ describe('mockInputSchema', () => {
     const r = schema.safeParse({ ...base, sections: [{ ...sec, correct: 15, wrong: 6 }] })
     expect(r.success).toBe(false)
     expect(Object.values(errorsOf(r))).toContain("Correct + wrong can't exceed attempted")
-    expect(schema.safeParse({ ...base, sections: [{ ...sec, correct: 14, wrong: 6 }] }).success).toBe(true)
+    expect(
+      schema.safeParse({ ...base, sections: [{ ...sec, correct: 14, wrong: 6 }] }).success,
+    ).toBe(true)
   })
 
   it('duplicate sections rejected', () => {
@@ -316,7 +326,8 @@ describe('mockInputSchema', () => {
 
   it('section attempted boundaries 0..100', () => {
     const ok = (v: number) =>
-      schema.safeParse({ ...base, sections: [{ ...sec, attempted: v, correct: 0, wrong: 0 }] }).success
+      schema.safeParse({ ...base, sections: [{ ...sec, attempted: v, correct: 0, wrong: 0 }] })
+        .success
     expect(ok(0)).toBe(true)
     expect(ok(100)).toBe(true)
     expect(ok(-1)).toBe(false)
@@ -326,11 +337,14 @@ describe('mockInputSchema', () => {
   it('section correct and wrong min 0', () => {
     expect(schema.safeParse({ ...base, sections: [{ ...sec, correct: -1 }] }).success).toBe(false)
     expect(schema.safeParse({ ...base, sections: [{ ...sec, wrong: -1 }] }).success).toBe(false)
-    expect(schema.safeParse({ ...base, sections: [{ ...sec, correct: 0, wrong: 0 }] }).success).toBe(true)
+    expect(
+      schema.safeParse({ ...base, sections: [{ ...sec, correct: 0, wrong: 0 }] }).success,
+    ).toBe(true)
   })
 
   it('section score boundaries -100..300', () => {
-    const ok = (v: number) => schema.safeParse({ ...base, sections: [{ ...sec, score: v }] }).success
+    const ok = (v: number) =>
+      schema.safeParse({ ...base, sections: [{ ...sec, score: v }] }).success
     expect(ok(-100)).toBe(true)
     expect(ok(300)).toBe(true)
     expect(ok(-101)).toBe(false)

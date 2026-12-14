@@ -45,10 +45,12 @@ const note = z.string().max(500, 'Keep the note to 500 characters or fewer').def
  * A `YYYY-MM-DD` date with optional bounds. Bounds are checked only once the
  * value is a real date, so the user sees one message at a time.
  */
-function localDate(opts: {
-  min?: { date: LocalDate; message: string }
-  max?: { date: LocalDate; message: string }
-} = {}) {
+function localDate(
+  opts: {
+    min?: { date: LocalDate; message: string }
+    max?: { date: LocalDate; message: string }
+  } = {},
+) {
   return z.string({ error: 'Enter a valid date' }).superRefine((v, ctx) => {
     if (!isLocalDate(v)) {
       ctx.addIssue({ code: 'custom', message: 'Enter a valid date' })
@@ -105,7 +107,10 @@ export function defaultSettingsInput(today: LocalDate): SettingsInput {
   }
 }
 
-type WeeklyMinutesInput = Pick<SettingsInput, 'weekdayMinutes' | 'saturdayMinutes' | 'sundayMinutes'>
+type WeeklyMinutesInput = Pick<
+  SettingsInput,
+  'weekdayMinutes' | 'saturdayMinutes' | 'sundayMinutes'
+>
 
 export function weeklyMinutes(i: WeeklyMinutesInput): number {
   return 5 * i.weekdayMinutes + i.saturdayMinutes + i.sundayMinutes
@@ -177,8 +182,14 @@ const mockSection = z
   .object({
     section,
     attempted: intIn(0, 100),
-    correct: z.number({ error: 'Enter a number' }).int('Must be a whole number').min(0, 'Must be at least 0'),
-    wrong: z.number({ error: 'Enter a number' }).int('Must be a whole number').min(0, 'Must be at least 0'),
+    correct: z
+      .number({ error: 'Enter a number' })
+      .int('Must be a whole number')
+      .min(0, 'Must be at least 0'),
+    wrong: z
+      .number({ error: 'Enter a number' })
+      .int('Must be a whole number')
+      .min(0, 'Must be at least 0'),
     score: numIn(-100, 300),
   })
   .refine((s) => s.correct + s.wrong <= s.attempted, {
@@ -221,10 +232,7 @@ export function deadlineInputSchema(today: LocalDate) {
     title: text(1, 80, 'Enter a title'),
     date: localDate({ min: { date: today, message: "Date can't be in the past" } }),
     linkedTopicIds: z.array(z.string()).default([]),
-    targetStage: z
-      .literal([0, 1, 2, 3, 4, 5], { error: 'Pick a stage' })
-      .nullable()
-      .default(null),
+    targetStage: z.literal([0, 1, 2, 3, 4, 5], { error: 'Pick a stage' }).nullable().default(null),
   })
 }
 

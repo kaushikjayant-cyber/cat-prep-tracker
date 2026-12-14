@@ -29,7 +29,14 @@ export type PlanBucket = (typeof PLAN_BUCKETS)[number]
 export type MinutesByBucket = Record<PlanBucket, number>
 
 /** 0 Not started … 5 Mastered. */
-export const STAGES = ['Not started', 'Learned', 'Practised', 'Tested', 'Revised', 'Mastered'] as const
+export const STAGES = [
+  'Not started',
+  'Learned',
+  'Practised',
+  'Tested',
+  'Revised',
+  'Mastered',
+] as const
 export type Stage = 0 | 1 | 2 | 3 | 4 | 5
 
 /** 1 = Monday … 7 = Sunday (spec C7: weeks run Monday to Sunday). */

@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import App from './App'
 
-it('renders the app title', () => {
+it('A1: shows the setup screen when nothing is set up yet', async () => {
+  window.history.pushState({}, '', '/')
   render(<App />)
-  expect(screen.getByRole('heading', { name: 'CAT Prep Tracker' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Setup' })).toBeInTheDocument()
+  expect(window.location.pathname).toBe('/setup')
 })

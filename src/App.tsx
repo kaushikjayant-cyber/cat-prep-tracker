@@ -1,7 +1,76 @@
+import { useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { useSettings } from './data/hooks'
+import { requestPersistentStorage } from './data/db'
+import { planStore } from './data/plan-store'
+import { toLocalDate } from './domain/dates'
+import Layout from './ui/Layout'
+import { LogSheetProvider } from './ui/log-sheet'
+import { ToastProvider } from './ui/components/Toast'
+import { Loading } from './ui/components/ui'
+import Setup from './ui/screens/Setup'
+import Today from './ui/screens/Today'
+import Plan from './ui/screens/Plan'
+import Syllabus from './ui/screens/Syllabus'
+import Scoreboard from './ui/screens/Scoreboard'
+import Mocks from './ui/screens/Mocks'
+import Deadlines from './ui/screens/Deadlines'
+import Settings from './ui/screens/Settings'
+import More from './ui/screens/More'
+
+function Routed() {
+  const settings = useSettings()
+
+  // Spec B4: the first open on or after each Monday re-flows the plan.
+  const ready = settings !== undefined && settings !== null
+  useEffect(() => {
+    if (!ready) return
+    void requestPersistentStorage()
+    void planStore.ensureReflow(toLocalDate())
+  }, [ready])
+
+  if (settings === undefined) return <Loading />
+  if (settings === null) {
+    return (
+      <Routes>
+        <Route
+          path="/setup"
+          element={
+            <div className="mx-auto max-w-md p-4">
+              <Setup />
+            </div>
+          }
+        />
+        <Route path="*" element={<Navigate to="/setup" replace />} />
+      </Routes>
+    )
+  }
+  return (
+    <LogSheetProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Today />} />
+          <Route path="plan" element={<Plan />} />
+          <Route path="syllabus" element={<Syllabus />} />
+          <Route path="scoreboard" element={<Scoreboard />} />
+          <Route path="mocks" element={<Mocks />} />
+          <Route path="deadlines" element={<Deadlines />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="more" element={<More />} />
+        </Route>
+        <Route path="/setup" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </LogSheetProvider>
+  )
+}
+
 export default function App() {
   return (
-    <main className="mx-auto max-w-md p-4">
-      <h1 className="text-xl font-semibold">CAT Prep Tracker</h1>
-    </main>
+    <BrowserRouter>
+      <ToastProvider>
+        <Routed />
+      </ToastProvider>
+    </BrowserRouter>
   )
 }

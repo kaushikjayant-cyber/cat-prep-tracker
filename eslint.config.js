@@ -11,7 +11,7 @@ const noUpLayers = ['**/data/**', '**/ui/**', '**/sync/**']
 const noFrameworks = ['react', 'react-dom', 'dexie', 'dexie-react-hooks', 'date-fns', 'recharts']
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'dev-dist', 'playwright-report', 'test-results'] },
+  { ignores: ['scripts', 'dist', 'coverage', 'dev-dist', 'playwright-report', 'test-results'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

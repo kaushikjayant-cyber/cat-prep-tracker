@@ -19,10 +19,19 @@ npm run build      # production build in dist/
 ```
 Browser tests: `npx playwright test` (set `PW_CHROMIUM_PATH` to a Chromium binary if you do not want a download).
 
-## Install on your devices
-Deploy `dist/` to any static host (Netlify config is in `netlify.toml`), open the URL, then:
-- **Android / laptop Chrome:** use "Install app" in the browser menu.
-- **iPhone:** Safari, Share, "Add to Home Screen". Notifications only work after this step.
+## Use it
+**Live app:** https://cat-prep-tracker-dc6k.vercel.app
+
+### Install on your devices
+- **Android app file (.apk):** download `CAT-Tracker.apk` from the [latest release](https://github.com/kaushikjayant-cyber/cat-prep-tracker/releases/latest), open it on your phone and allow "Install unknown apps" when asked. Android may warn that it is from an unknown developer, because it is not from the Play Store. The app loads the live site, so it updates itself.
+- **Any phone or laptop, no file needed:**
+  - Android / Chrome or Edge on a laptop: browser menu, "Install app".
+  - iPhone: open the link in Safari, Share, "Add to Home Screen". Notifications only work after this step.
+
+Your study data stays on your own device. Signing in is optional and only needed to sync between devices.
+
+### Deploying your own copy
+The repo includes config for Vercel (`vercel.json`) and Netlify (`netlify.toml`). Import the repo, add the environment variables from `.env.example` if you want sync, and deploy.
 
 ## Phase 2: sync and notifications (optional, off by default)
 Needs your own Supabase project. See `supabase/README.md`.

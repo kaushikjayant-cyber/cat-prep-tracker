@@ -2,7 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "app.netlify.catpreptracker_byjk.twa",
-        "sha256_cert_fingerprints": ["A7:88:E5:BA:25:E0:75:86:BB:26:05:F5:20:C2:40:A0:42:A0:7C:8A:1A:5F:ED:B6:7A:BB:54:19:29:39:CC:B5"]
+        "package_name": "app.vercel.cat_prep_tracker_dc6k.twa",
+        "sha256_cert_fingerprints": ["2E:3A:B3:07:B8:17:CB:81:CC:2F:CA:09:63:8A:64:D8:30:AC:F3:67:48:0A:CC:04:DB:33:B0:52:E5:7D:53:7D"]
       }
     }]
